@@ -5,8 +5,8 @@ FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive \
     LC_ALL=C.UTF-8 \
     LANG=C.UTF-8 \
-    HOME=/root \
-    PATH="/root/.local/bin:/usr/local/go/bin:${PATH}"
+    HOME=/home/user \
+    PATH="/home/user/.local/bin:/usr/local/go/bin:${PATH}"
 
 # 3. SYSTEM DEPENDENCIES (Optimized)
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -27,12 +27,12 @@ RUN curl -fsSL https://go.dev/dl/go1.22.0.linux-amd64.tar.gz | tar -C /usr/local
 RUN curl -fsSL https://code-server.dev/install.sh | sh
 
 # 7. CREATE USER
-RUN useradd -m -s /bin/bash bhavesh
-WORKDIR /home/bhavesh
-USER bhavesh
+RUN useradd -m -s /bin/bash user
+WORKDIR /home/user
+USER user
 
 # 8. INJECT THE ENGINE (engine_core.py)
-RUN cat <<EOF > /root/engine_core.py
+RUN cat <<EOF > /home/user/engine_core.py
 import numpy as np
 import time, logging
 
@@ -61,10 +61,10 @@ EOF
 # 9. EXECUTION SCRIPT (entrypoint.sh)
 # Note: We use PORT 10000 for Render default
 RUN echo '#!/bin/bash\n\
-python3 /root/engine_core.py &\n\
-code-server --bind-addr 0.0.0.0:${PORT:-10000} --auth none --disable-telemetry /' > /entrypoint.sh && \
-chmod +x /entrypoint.sh
+python3 /home/user/engine_core.py &\n\
+code-server --bind-addr 0.0.0.0:${PORT:-10000} --auth none --disable-telemetry /home/user' > /home/user/entrypoint.sh && \
+chmod +x /home/user/entrypoint.sh
 
 EXPOSE 10000
 
-CMD ["/entrypoint.sh"]
+CMD ["/home/user/entrypoint.sh"]
