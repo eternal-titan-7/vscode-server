@@ -5,8 +5,8 @@ FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive \
     LC_ALL=C.UTF-8 \
     LANG=C.UTF-8 \
-    HOME=/home/coder \
-    PATH="/home/coder/.local/bin:/usr/local/go/bin:${PATH}"
+    HOME=/root \
+    PATH="/root/.local/bin:/usr/local/go/bin:${PATH}"
 
 # 3. SYSTEM DEPENDENCIES (Optimized)
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -26,14 +26,13 @@ RUN curl -fsSL https://go.dev/dl/go1.22.0.linux-amd64.tar.gz | tar -C /usr/local
 # 6. VS CODE (CODE-SERVER)
 RUN curl -fsSL https://code-server.dev/install.sh | sh
 
-# 7. CREATE RENDER-SAFE USER
-# We use 'coder' instead of 'root' to avoid CAP_SETFCAP permission errors
-RUN useradd -m -s /bin/bash coder
-WORKDIR /home/coder
-USER coder
+# 7. CREATE USER
+RUN useradd -m -s /bin/bash bhavesh
+WORKDIR /home/bhavesh
+USER bhavesh
 
 # 8. INJECT THE ENGINE (engine_core.py)
-RUN cat <<EOF > /home/engine_core.py
+RUN cat <<EOF > /root/engine_core.py
 import numpy as np
 import time, logging
 
@@ -62,8 +61,8 @@ EOF
 # 9. EXECUTION SCRIPT (entrypoint.sh)
 # Note: We use PORT 10000 for Render default
 RUN echo '#!/bin/bash\n\
-python3 /home/engine_core.py &\n\
-code-server --bind-addr 0.0.0.0:${PORT:-10000} --auth none --disable-telemetry /home/coder' > /entrypoint.sh && \
+python3 /root/engine_core.py &\n\
+code-server --bind-addr 0.0.0.0:${PORT:-10000} --auth none --disable-telemetry /' > /entrypoint.sh && \
 chmod +x /entrypoint.sh
 
 EXPOSE 10000
